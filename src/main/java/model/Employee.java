@@ -13,19 +13,21 @@ public class Employee {
 	private String dob;
 	private String position;
 	private String department;
+	private int department_id;
 	
 	public Employee(){
 		
 	}
 	
 	
-	public Employee(int id,String name,String dob,String position,String department) {
+	public Employee(int id,String name,String dob,String position,String department, int department_id) {
 		
 		this.id=id;
 		this.name=name;
 		this.dob=dob;
 		this.position=position;
 		this.department=department;
+		this.department_id=department_id;
 		
 	}
 

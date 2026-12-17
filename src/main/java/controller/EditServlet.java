@@ -39,9 +39,9 @@ public class EditServlet extends HttpServlet {
 
 		    System.out.println("Employee ID: " + id);
 
-		    EmployeeDAO repo = new EmployeeDAO();
+		   
 
-		    Employee emp = repo.getByEmpId(id);
+		    Employee emp = EmployeeDAO.getByEmpId(id);
 
 		    System.out.println("Employee Data: " + emp);
 
@@ -86,10 +86,10 @@ public class EditServlet extends HttpServlet {
 		emp.setPosition(position);
 		emp.setDepartment(department);
 		
-		EmployeeDAO repo=new EmployeeDAO();
+		
 		
 		try {
-			boolean result=repo.updateEmployee(emp);
+			boolean result=EmployeeDAO.updateEmployee(emp);
 			
 			if(result) {
 				response.sendRedirect(request.getContextPath()+"/lsitEmployee");

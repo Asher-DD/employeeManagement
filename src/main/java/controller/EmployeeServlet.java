@@ -1,8 +1,10 @@
 package controller;
+import java.util.ArrayList;
 
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.List;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -10,7 +12,9 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import model.Department;
 import model.Employee;
+import reporsitory.DepartmentDAO;
 import reporsitory.EmployeeDAO;
 
 /**
@@ -31,8 +35,28 @@ public class EmployeeServlet extends HttpServlet {
 	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// TODO Auto-generated method stub
-		response.getWriter().append("Served at: ").append(request.getContextPath());
+
+			List<Department>departments;
+			try {
+				departments =DepartmentDAO.getDepartment();
+				System.out.println("Department count: "+departments.size());
+				
+				for(Department dept:departments) {
+					System.out.println(dept.getId()+" - "+dept.getName());
+				}
+				request.setAttribute("departments", departments);
+				
+			} catch (ClassNotFoundException e) {
+				e.printStackTrace();
+				request.setAttribute("departments", new ArrayList<Department>());
+				// TODO: handle exception
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+				request.setAttribute("departments", new ArrayList<Department>());
+			}
+			
+			request.getRequestDispatcher("/addEmployee.jsp").forward(request, response);
 	}
 
 	/**
@@ -44,8 +68,34 @@ public class EmployeeServlet extends HttpServlet {
 		String dob=request.getParameter("dob");
 		String position=request.getParameter("position");
 		String department=request.getParameter("department");
+		String department_idValue = request.getParameter("department_id");
 		
 		try {
+			
+			int department_id=Integer.parseInt(department_idValue);
+			
+			List<Department> departments= DepartmentDAO.getDepartment();
+			
+			String departmentName= null;
+			
+			for(Department dept : departments) {
+				
+				if(dept.getId()== department_id) {
+					departmentName=dept.getName();
+					break;
+				}
+			}
+			
+			if(departmentName == null) {
+				request.setAttribute("error", "plz select a valid department");
+				request.setAttribute("departments", departments);
+				request.getRequestDispatcher("/addEmployee.jsp").forward(request, response);
+				return;
+				
+			}
+			
+			
+			
             // Check Date of Birth
             LocalDate birthDate = LocalDate.parse(dob);
 
@@ -70,6 +120,9 @@ public class EmployeeServlet extends HttpServlet {
             emp.setDob(dob);
             emp.setPosition(position);
             emp.setDepartment(department);
+            emp.setDepartment_id(department_id);
+            emp.setDepartment(departmentName);
+            
 
             // Insert Employee
             EmployeeDAO.addEmployee(emp);
@@ -77,6 +130,9 @@ public class EmployeeServlet extends HttpServlet {
             // Redirect to Employee List
             response.sendRedirect(
                     request.getContextPath() + "/lsitEmployee");
+           
+            
+            request.setAttribute("departments", DepartmentDAO.getDepartment());
 
         } catch (SQLException e) {
 
@@ -96,5 +152,11 @@ public class EmployeeServlet extends HttpServlet {
             request.getRequestDispatcher("addEmployee.jsp")
                    .forward(request, response);
         }
-    }
+		
+		
+			
+		
+			
+		}
+    
 }
